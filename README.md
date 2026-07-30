@@ -82,7 +82,7 @@ Make sure you have the following installed:
 
 Create a database named `library` in MySQL:
 ```sql
-CREATE DATABASE library;
+CREATE DATABASE library in MySQL;
 ```
 
 Update database credentials in `src/main/resources/application.properties`:
