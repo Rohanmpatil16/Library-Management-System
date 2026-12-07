@@ -1,8 +1,14 @@
+
+
 # 📚 Library Management System
 
 A full-stack **Library Management Web Application** built using **Spring Boot 3**, **React (Vite)**, and **MySQL**. This application allows users to manage a catalog of books with full CRUD functionality, real-time search, field validation, and global exception handling.
 
 ---
+
+https://github.com/user-attachments/assets/0a7c6abd-09bf-4120-857c-b649368ed695
+
+
 
 ## 🚀 Features
 
@@ -76,7 +82,7 @@ Make sure you have the following installed:
 
 Create a database named `library` in MySQL:
 ```sql
-CREATE DATABASE library;
+CREATE DATABASE library in MySQL;
 ```
 
 Update database credentials in `src/main/resources/application.properties`:
@@ -95,11 +101,8 @@ spring.jpa.show-sql=true
 
 In your terminal at the project root directory:
 ```bash
-# Using Maven Wrapper (Windows)
-.\mvnw.cmd spring-boot:run
+# Eclipse IDLE for run the backend
 
-# Using Maven Wrapper (Linux/Mac)
-./mvnw spring-boot:run
 ```
 The backend server will start at `http://localhost:8080`.
 
@@ -138,11 +141,11 @@ The React frontend application will run at `http://localhost:5173`.
 
 ```json
 {
-  "title": "Clean Code",
-  "author": "Robert C. Martin",
-  "category": "Software Engineering",
-  "price": 799.00,
-  "quantity": 5
+  "title": "Java",
+  "author": "James Gosling",
+  "category": "Programming Lanuage",
+  "price": 999.00,
+  "quantity": 2
 }
 ```
 
@@ -154,6 +157,4 @@ Contributions, issues, and feature requests are welcome! Feel free to check the 
 
 ---
 
-## 📜 License
 
-This project is licensed under the MIT License.
