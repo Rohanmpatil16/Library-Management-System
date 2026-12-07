@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Spring Boot API base URL
-const API_BASE_URL = 'http://localhost:8080/books';
+const API_BASE_URL = 'http://localhost:8081/books';
 
 export const getAllBooks = () => axios.get(API_BASE_URL);
 

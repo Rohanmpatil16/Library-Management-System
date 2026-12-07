@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sparky the Little Rocket - YouTube Kids Video Player</title>
+    <style>
+        :root {
+            --bg-color: #0b0d1b;
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --primary: #ff4757;
+            --secondary: #eccc68;
+            --accent: #70a1ff;
+            --text: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', 'Outfit', 'Comic Sans MS', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 71, 87, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(112, 161, 255, 0.15) 0%, transparent 40%);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #ff6b81, #ffa502, #70a1ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 15px rgba(255, 107, 129, 0.3);
+            margin-bottom: 8px;
+        }
+
+        .subtitle-badge {
+            display: inline-block;
+            background: rgba(236, 204, 104, 0.2);
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(112, 161, 255, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Avatar Overlay */
+        .avatar-box {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 4px solid var(--secondary);
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            background: #111;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        .avatar-box.speaking {
+            animation: bounceMouth 0.4s infinite alternate ease-in-out;
+            border-color: #ff4757;
+        }
+
+        @keyframes bounceMouth {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08) translateY(-4px); }
+        }
+
+        .avatar-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Karaoke Subtitles */
+        .subtitle-box {
+            position: absolute;
+            bottom: 25px;
+            left: 170px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 14px 24px;
+            border-radius: 16px;
+            color: #fff;
+            font-size: 1.35rem;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.4;
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 71, 87, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #70a1ff, #1e90ff);
+            box-shadow: 0 6px 20px rgba(112, 161, 255, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 25px rgba(112, 161, 255, 0.6);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff4757, #eccc68);
+            transition: width 0.1s linear;
+        }
+
+        .scene-list {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .scene-thumb {
+            flex: 0 0 140px;
+            height: 80px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .scene-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .scene-thumb.active {
+            border-color: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        .scene-thumb span {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            background: rgba(0,0,0,0.7);
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🚀 Sparky the Little Rocket</h1>
+        <div class="subtitle-badge">US YouTube Kids High-Res 4K Ready Video Player</div>
+    </header>
+
+    <div class="video-container">
+        <canvas id="videoCanvas" width="1280" height="720"></canvas>
+        
+        <!-- Host Avatar -->
+        <div class="avatar-box" id="avatarBox">
+            <img src="C:/Users/User/.gemini/antigravity/brain/f795f688-e1c7-4496-b498-4128bb4a48d5/input_file_0.png" alt="Ruro Kids Host Avatar" id="avatarImg">
+        </div>
+
+        <!-- Subtitles -->
+        <div class="subtitle-box" id="subtitleBox">
+            Click <strong>"▶ Start AI Video Playback"</strong> below to watch the full animated story!
+        </div>
+    </div>
+
+    <div class="controls-panel">
+        <div class="progress-bar-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn" id="playBtn">▶ Start AI Video Playback</button>
+            <button class="btn btn-secondary" id="voiceToggle">🔊 US Kids AI Voice: ON</button>
+        </div>
+
+        <div style="font-size: 0.9rem; color: #a4b0be; text-align: center; margin-top: 5px;">
+            🎬 Scene Selector (Click to Jump):
+        </div>
+
+        <div class="scene-list" id="sceneList"></div>
+    </div>
+
+    <script>
+        const assetPath = "C:/Users/User/.gemini/antigravity/brain/f795f688-e1c7-4496-b498-4128bb4a48d5/";
+        const scenes = [
+            {
+                id: 0,
+                title: "Intro & Spaceport",
+                img: assetPath + "sparky_intro_spaceport_1785355696798.jpg",
+                text: "Hello again, space explorers! It's so great to see you. Today, I have a super exciting story for you. It's all about a tiny rocket with a giant dream. Are you ready? Buckle your seatbelts, put on your space helmets, because here we go! 3... 2... 1... BLAST OFF!",
+                sfx: "blastoff"
+            },
+            {
+                id: 1,
+                title: "Meet Sparky",
+                img: assetPath + "sparky_intro_spaceport_1785355696798.jpg",
+                text: "Once upon a time, at the very loud and very busy Galaxy Spaceport, lived a little rocket named Sparky. Sparky wasn't a huge cargo rocket, and he wasn't a super-fast passenger cruiser. He was just a small, bright red rocket with a shiny yellow nose cone and a happy little smile painted on his side.",
+                sfx: "sparkle"
+            },
+            {
+                id: 2,
+                title: "Goliath & Sparky",
+                img: assetPath + "sparky_goliath_rockets_1785355712109.jpg",
+                text: "Every single day, Sparky watched the giant rockets rumble and roar as they launched into the starry, black sky. 'I wish I could go on a big space adventure,' Sparky sighed. But the older rockets chuckled. 'You're way too little, Sparky!' giant Goliath said. 'Space is too big and too scary for a tiny ship like you!'",
+                sfx: "giggle"
+            },
+            {
+                id: 3,
+                title: "Practicing Turns",
+                img: assetPath + "sparky_goliath_rockets_1785355712109.jpg",
+                text: "Sparky felt a little sad, but he never gave up! He spent every afternoon practicing his zooms, his swooshes, and his loop-de-loops around the launchpad, just in case he was ever needed.",
+                sfx: "swoosh"
+            },
+            {
+                id: 4,
+                title: "Emergency Siren!",
+                img: assetPath + "asteroid_field_challenge_1785355725749.jpg",
+                text: "Then, one Tuesday morning... an emergency siren wailed across the Spaceport! WOO-OOO! WOO-OOO! The International Space Station had a big problem. Their solar panels broke, and they ran out of power! They needed a glowing energy crystal fast!",
+                sfx: "siren"
+            },
+            {
+                id: 5,
+                title: "Sparky Volunteers",
+                img: assetPath + "asteroid_field_challenge_1785355725749.jpg",
+                text: "Goliath was too big to fit through the Asteroid Field. Comet was too long to make sharp turns! Suddenly, Sparky beeped, 'I can do it! I'm small enough and I've been practicing my sharp turns!'",
+                sfx: "beep"
+            },
+            {
+                id: 6,
+                title: "Asteroid Field",
+                img: assetPath + "asteroid_field_challenge_1785355725749.jpg",
+                text: "Sparky launched into space! SWOOOOSH! Soon, he reached the Criss-Cross Asteroid Field. Giant space rocks were spinning and tumbling! But Sparky zoomed left, zipped right, and did a tiny barrel roll over a spinning grey rock!",
+                sfx: "zoom"
+            },
+            {
+                id: 7,
+                title: "Saving Space Station",
+                img: assetPath + "sparky_docking_station_1785355741060.jpg",
+                text: "Finally, he burst out of the asteroid field and docked at the dark Space Station. BZZZZT! Sparky delivered the glowing crystal! All the lights flickered on! The computers beeped, and astronauts cheered, 'Hooray for Sparky!'",
+                sfx: "cheer"
+            },
+            {
+                id: 8,
+                title: "Hero's Welcome",
+                img: assetPath + "yt_kids_thumbnail_1785355758108.jpg",
+                text: "When Sparky returned home, all the big rockets cheered for him. They realized being small was actually his superpower! Sparky became the official hero of Galaxy Spaceport.",
+                sfx: "hero"
+            },
+            {
+                id: 9,
+                title: "Outro & Lesson",
+                img: assetPath + "yt_kids_thumbnail_1785355758108.jpg",
+                text: "And that shows you, my friends, you don't have to be the biggest or tallest to do something amazing. You just have to be brave! Thanks for listening! See you on our next big adventure. Bye-bye!",
+                sfx: "bye"
+            }
+        ];
+
+        const canvas = document.getElementById('videoCanvas');
+        const ctx = canvas.getContext('2d');
+        const subtitleBox = document.getElementById('subtitleBox');
+        const avatarBox = document.getElementById('avatarBox');
+        const playBtn = document.getElementById('playBtn');
+        const progressBar = document.getElementById('progressBar');
+        const sceneList = document.getElementById('sceneList');
+
+        let currentSceneIndex = 0;
+        let isPlaying = false;
+        let animationFrameId;
+        let sceneStartTime = 0;
+        let synth = window.speechSynthesis;
+        let voiceEnabled = true;
+
+        const loadedImages = {};
+        scenes.forEach((s) => {
+            const img = new Image();
+            img.src = s.img;
+            loadedImages[s.img] = img;
+        });
+
+        scenes.forEach((s, idx) => {
+            const thumb = document.createElement('div');
+            thumb.className = `scene-thumb ${idx === 0 ? 'active' : ''}`;
+            thumb.innerHTML = `<img src="${s.img}"><span>Scene ${idx+1}</span>`;
+            thumb.onclick = () => jumpToScene(idx);
+            sceneList.appendChild(thumb);
+        });
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSoundEffect(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'blastoff' || type === 'zoom') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(100, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 1.2);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 1.2);
+                osc.start(now);
+                osc.stop(now + 1.2);
+            } else if (type === 'siren') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.linearRampToValueAtTime(800, now + 0.3);
+                osc.frequency.linearRampToValueAtTime(400, now + 0.6);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.8);
+                osc.start(now);
+                osc.stop(now + 0.8);
+            } else if (type === 'cheer' || type === 'hero') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                osc.frequency.setValueAtTime(1046.50, now + 0.3);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 1.0);
+                osc.start(now);
+                osc.stop(now + 1.0);
+            } else if (type === 'sparkle' || type === 'beep') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.setValueAtTime(1200, now + 0.1);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        }
+
+        const particles = Array.from({length: 60}, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 2 + 1,
+            speed: Math.random() * 0.8 + 0.2
+        }));
+
+        function renderCanvas(timestamp) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const scene = scenes[currentSceneIndex];
+            const img = loadedImages[scene.img];
+
+            const progress = ((timestamp - sceneStartTime) % 6000) / 6000;
+            const scale = 1 + progress * 0.05;
+
+            if (img && img.complete) {
+                ctx.save();
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.scale(scale, scale);
+                ctx.drawImage(img, -canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
+                ctx.restore();
+            } else {
+                ctx.fillStyle = '#090a0f';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            ctx.fillStyle = '#ffffff';
+            particles.forEach(p => {
+                p.x -= p.speed;
+                if (p.x < 0) p.x = canvas.width;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.fillStyle = 'rgba(0,0,0,0.6)';
+            ctx.fillRect(30, 30, 200, 40);
+            ctx.fillStyle = '#eccc68';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(`Scene ${currentSceneIndex + 1}/${scenes.length}`, 45, 56);
+
+            if (isPlaying) {
+                animationFrameId = requestAnimationFrame(renderCanvas);
+            }
+        }
+
+        function playScene(index) {
+            if (index >= scenes.length) {
+                stopPlayback();
+                subtitleBox.innerHTML = "✨ <strong>The End!</strong> Thank you for watching Sparky's Big Space Adventure!";
+                return;
+            }
+
+            currentSceneIndex = index;
+            sceneStartTime = performance.now();
+            updateActiveThumb();
+            
+            const scene = scenes[index];
+            subtitleBox.innerHTML = scene.text;
+            playSoundEffect(scene.sfx);
+
+            progressBar.style.width = `${((index + 1) / scenes.length) * 100}%`;
+
+            if (voiceEnabled && synth) {
+                synth.cancel();
+                const utterance = new SpeechSynthesisUtterance(scene.text);
+                utterance.rate = 0.95;
+                utterance.pitch = 1.1;
+
+                const voices = synth.getVoices();
+                const usVoice = voices.find(v => v.lang.includes('en-US') || v.lang.includes('en_US'));
+                if (usVoice) utterance.voice = usVoice;
+
+                avatarBox.classList.add('speaking');
+                
+                utterance.onend = () => {
+                    avatarBox.classList.remove('speaking');
+                    if (isPlaying) {
+                        setTimeout(() => playScene(currentSceneIndex + 1), 1000);
+                    }
+                };
+
+                synth.speak(utterance);
+            } else {
+                avatarBox.classList.add('speaking');
+                setTimeout(() => {
+                    avatarBox.classList.remove('speaking');
+                    if (isPlaying) playScene(currentSceneIndex + 1);
+                }, 5000);
+            }
+        }
+
+        function startPlayback() {
+            isPlaying = true;
+            playBtn.textContent = '⏸ Pause Video';
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            requestAnimationFrame(renderCanvas);
+            playScene(currentSceneIndex);
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            playBtn.textContent = '▶ Resume Video';
+            avatarBox.classList.remove('speaking');
+            if (synth) synth.cancel();
+            cancelAnimationFrame(animationFrameId);
+        }
+
+        function jumpToScene(index) {
+            stopPlayback();
+            currentSceneIndex = index;
+            playScene(index);
+            isPlaying = true;
+            playBtn.textContent = '⏸ Pause Video';
+            requestAnimationFrame(renderCanvas);
+        }
+
+        function updateActiveThumb() {
+            document.querySelectorAll('.scene-thumb').forEach((el, i) => {
+                el.classList.toggle('active', i === currentSceneIndex);
+            });
+        }
+
+        playBtn.onclick = () => {
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                startPlayback();
+            }
+        };
+
+        document.getElementById('voiceToggle').onclick = (e) => {
+            voiceEnabled = !voiceEnabled;
+            e.target.textContent = voiceEnabled ? '🔊 US Kids AI Voice: ON' : '🔇 US Kids AI Voice: OFF';
+        };
+
+        requestAnimationFrame(renderCanvas);
+    </script>
+</body>
+</html>
